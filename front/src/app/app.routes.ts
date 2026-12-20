@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { connecteGarde, nonConnecteGarde } from './core/auth/gardes';
+import { connecteGarde, nonConnecteGarde, roleGarde } from './core/auth/gardes';
 
 /**
  * Chaque page a un titre (affiché dans l'onglet et lu en premier par les lecteurs d'écran).
@@ -19,6 +19,18 @@ export const routes: Routes = [
     title: 'Plan du site',
     canActivate: [connecteGarde],
     loadComponent: () => import('./features/plan/plan').then((m) => m.Plan),
+  },
+  {
+    path: 'reservations',
+    title: 'Mes réservations',
+    canActivate: [connecteGarde, roleGarde('MEMBRE')],
+    loadComponent: () => import('./features/reservations/mes-reservations/mes-reservations').then((m) => m.MesReservations),
+  },
+  {
+    path: 'reservations/nouvelle',
+    title: 'Réserver un poste',
+    canActivate: [connecteGarde, roleGarde('MEMBRE')],
+    loadComponent: () => import('./features/reservations/reserver/reserver').then((m) => m.Reserver),
   },
   { path: '**', redirectTo: 'plan' },
 ];

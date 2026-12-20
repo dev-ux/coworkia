@@ -1,0 +1,160 @@
+<h1>Réserver un poste</h1>
+
+@if (etape() < 4) {
+  <!-- Progression : texte complet pour les lecteurs d'écran, étape courante marquée par aria-current -->
+  <nav aria-label="Étapes de la réservation">
+    <ol class="etapes">
+      @for (n of numerosEtapes; track n) {
+        <li [class.etape--courante]="n === etape()" [class.etape--faite]="n < etape()"
+            [attr.aria-current]="n === etape() ? 'step' : null">
+          <span class="etape__numero" aria-hidden="true">{{ n < etape() ? '✓' : n }}</span>
+          <span>
+            <span class="sr-only">Étape {{ n }} sur 3 : </span>{{ titresEtapes[n] }}
+            @if (n < etape()) { <span class="sr-only">(terminée)</span> }
+          </span>
+        </li>
+      }
+    </ol>
+  </nav>
+}
+
+<div role="alert">
+  @if (erreurServeur(); as message) {
+    <div class="message-erreur">
+      <p>{{ message }}</p>
+      @if (alternatives().length) {
+        <p id="titre-alternatives">Postes libres sur le même créneau :</p>
+        <ul class="alternatives" aria-labelledby="titre-alternatives">
+          @for (alt of alternatives(); track alt.espaceId) {
+            <li>
+              <button type="button" class="bouton-secondaire" (click)="choisirAlternative(alt)">
+                Choisir {{ alt.code }} ({{ alt.zoneNom }}{{ alt.accessiblePmr ? ', PMR' : '' }})
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
+</div>
+
+@switch (etape()) {
+  <!-- Étape 1 : créneau -->
+  @case (1) {
+    <section aria-labelledby="titre-etape">
+      <h2 id="titre-etape" #titreEtape tabindex="-1">Étape 1 sur 3 : choisir le créneau</h2>
+      <p>Une réservation dure 10 heures au plus, entre 8 h et 20 h.</p>
+      <form (ngSubmit)="validerCreneau()">
+        <app-selecteur-creneau [(creneau)]="creneau" />
+        <label class="case">
+          <input type="checkbox" name="pmr" [ngModel]="pmr()" (ngModelChange)="pmr.set($event)">
+          Je souhaite un poste accessible PMR
+        </label>
+        <div class="actions">
+          <button type="submit" class="bouton-principal">Continuer</button>
+          <a routerLink="/plan" class="lien-retour">Annuler et revenir au plan</a>
+        </div>
+      </form>
+    </section>
+  }
+
+  <!-- Étape 2 : poste -->
+  @case (2) {
+    <section aria-labelledby="titre-etape" [attr.aria-busy]="disponibles.isLoading()">
+      <h2 id="titre-etape" #titreEtape tabindex="-1">Étape 2 sur 3 : choisir le poste</h2>
+      <p>Créneau : {{ libelleCreneau() }}{{ pmr() ? ', postes accessibles PMR uniquement' : '' }}.</p>
+
+      @if (disponibles.isLoading()) {
+        <p>Recherche des postes libres…</p>
+      } @else if (salles().length === 0) {
+        <p class="message-info">Aucun poste n'est libre sur ce créneau. Essayez un autre horaire.</p>
+        <div class="actions">
+          <button type="button" class="bouton-principal" (click)="allerA(1)">Modifier le créneau</button>
+        </div>
+      } @else {
+        <form (ngSubmit)="validerPoste()" novalidate>
+          <div class="champ">
+            <label for="salle">Salle</label>
+            <select id="salle" name="salle" [ngModel]="salleChoisie()?.code" (ngModelChange)="changerSalle($event)">
+              @for (salle of salles(); track salle.code) {
+                <option [value]="salle.code">{{ salle.nom }} ({{ salle.postes.length }} {{ salle.postes.length > 1 ? 'postes libres' : 'poste libre' }})</option>
+              }
+            </select>
+          </div>
+
+          @if (salleChoisie(); as salle) {
+            <fieldset class="postes" [attr.aria-describedby]="erreurPoste() ? 'erreur-poste' : null"
+                      [attr.aria-invalid]="erreurPoste() ? true : null">
+              <legend>Poste dans la salle {{ salle.nom }}</legend>
+              @if (erreurPoste(); as erreur) {
+                <p id="erreur-poste" class="erreur-champ"><span aria-hidden="true">⚠ </span>{{ erreur }}</p>
+              }
+              @for (poste of salle.postes; track poste.id; let premier = $first) {
+                <label class="choix-poste">
+                  @if (premier) {
+                    <input #premierPoste type="radio" name="poste" [value]="poste.id"
+                           [ngModel]="posteId()" (ngModelChange)="posteId.set($event); erreurPoste.set(null)">
+                  } @else {
+                    <input type="radio" name="poste" [value]="poste.id"
+                           [ngModel]="posteId()" (ngModelChange)="posteId.set($event); erreurPoste.set(null)">
+                  }
+                  <span>
+                    <strong>{{ poste.code }}</strong>
+                    @if (poste.accessiblePmr) { <span class="badge">PMR</span> }
+                    <span class="details">{{ libelleEquipements(poste.equipements) }}</span>
+                  </span>
+                </label>
+              }
+            </fieldset>
+          }
+
+          <div class="actions">
+            <button type="submit" class="bouton-principal">Continuer</button>
+            <button type="button" class="bouton-secondaire" (click)="allerA(1)">Modifier le créneau</button>
+          </div>
+        </form>
+      }
+    </section>
+  }
+
+  <!-- Étape 3 : récapitulatif et confirmation -->
+  @case (3) {
+    <section aria-labelledby="titre-etape">
+      <h2 id="titre-etape" #titreEtape tabindex="-1">Étape 3 sur 3 : vérifier et confirmer</h2>
+      @if (posteChoisi(); as poste) {
+        <dl class="recap">
+          <div><dt>Poste</dt><dd>{{ poste.code }}</dd></div>
+          <div><dt>Salle</dt><dd>{{ poste.zoneNom }}</dd></div>
+          <div><dt>Créneau</dt><dd>{{ libelleCreneau() }}</dd></div>
+          <div><dt>Accessible PMR</dt><dd>{{ poste.accessiblePmr ? 'Oui' : 'Non' }}</dd></div>
+          <div><dt>Équipements</dt><dd>{{ libelleEquipements(poste.equipements) }}</dd></div>
+        </dl>
+        <div class="actions">
+          <button type="button" class="bouton-principal" [disabled]="envoiEnCours()" (click)="confirmer()">
+            {{ envoiEnCours() ? 'Réservation en cours…' : 'Confirmer la réservation' }}
+          </button>
+          <button type="button" class="bouton-secondaire" (click)="allerA(2)">Changer de poste</button>
+          <button type="button" class="bouton-secondaire" (click)="allerA(1)">Changer de créneau</button>
+        </div>
+      } @else {
+        <p>Chargement du récapitulatif…</p>
+      }
+    </section>
+  }
+
+  <!-- Confirmation -->
+  @case (4) {
+    @if (reservation(); as r) {
+      <section aria-labelledby="titre-etape" class="confirmation">
+        <h2 id="titre-etape" #titreEtape tabindex="-1">
+          <span aria-hidden="true">✓ </span>Réservation confirmée
+        </h2>
+        <p>Le poste <strong>{{ r.espaceCode }}</strong> (salle {{ r.zoneNom }}) vous est réservé {{ libelleCreneau() }}.</p>
+        <div class="actions">
+          <a routerLink="/reservations" class="bouton-principal">Voir mes réservations</a>
+          <a routerLink="/plan" class="bouton-secondaire">Revenir au plan</a>
+        </div>
+      </section>
+    }
+  }
+}

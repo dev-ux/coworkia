@@ -1,0 +1,74 @@
+<h1>Mes réservations</h1>
+
+<p><a routerLink="/plan">Réserver un autre poste depuis le plan</a></p>
+
+<div role="alert">
+  @if (erreur(); as message) {
+    <p class="message-erreur">{{ message }}</p>
+  }
+</div>
+
+<section aria-labelledby="titre-a-venir" [attr.aria-busy]="aVenir.isLoading()">
+  <h2 id="titre-a-venir" #titreAVenir tabindex="-1">À venir</h2>
+
+  @if (aVenir.isLoading() && !aVenir.hasValue()) {
+    <p>Chargement de vos réservations…</p>
+  } @else if (aVenir.error()) {
+    <p class="message-erreur">Vos réservations n'ont pas pu être chargées. Rechargez la page pour réessayer.</p>
+  } @else if (aVenir.value()?.length) {
+    <ul class="reservations">
+      @for (r of aVenir.value(); track r.id; let i = $index) {
+        <li>
+          <article class="carte" [attr.aria-labelledby]="'resa-' + r.id">
+            <h3 [id]="'resa-' + r.id">Poste {{ r.espaceCode }} · {{ r.zoneNom }}</h3>
+            <p class="creneau">{{ libelle(r) }}</p>
+            <p class="statut {{ statuts[r.statut].classe }}">
+              <span aria-hidden="true">{{ statuts[r.statut].symbole }} </span>{{ statuts[r.statut].libelle }}
+            </p>
+            <button #boutonAnnuler type="button" class="bouton-annuler"
+                    [disabled]="annulationEnCours() === r.id"
+                    (click)="demanderAnnulation(r, i)">
+              {{ annulationEnCours() === r.id ? 'Annulation…' : 'Annuler' }}<span class="sr-only"> la réservation du poste {{ r.espaceCode }}, {{ libelle(r) }}</span>
+            </button>
+          </article>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="message-info">Vous n'avez aucune réservation à venir. <a routerLink="/plan">Choisir un poste sur le plan</a>.</p>
+  }
+</section>
+
+<section aria-labelledby="titre-historique" [attr.aria-busy]="historique.isLoading()">
+  <h2 id="titre-historique">Historique</h2>
+
+  @if (historique.isLoading() && !historique.hasValue()) {
+    <p>Chargement de l'historique…</p>
+  } @else if (historique.value()?.length) {
+    <table class="historique">
+      <caption class="sr-only">Réservations passées et annulées, de la plus récente à la plus ancienne</caption>
+      <thead>
+        <tr>
+          <th scope="col">Poste</th>
+          <th scope="col">Salle</th>
+          <th scope="col">Créneau</th>
+          <th scope="col">Statut</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of historique.value(); track r.id) {
+          <tr>
+            <th scope="row">{{ r.espaceCode }}</th>
+            <td>{{ r.zoneNom }}</td>
+            <td>{{ libelle(r) }}</td>
+            <td class="statut {{ statuts[r.statut].classe }}">
+              <span aria-hidden="true">{{ statuts[r.statut].symbole }} </span>{{ statuts[r.statut].libelle }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <p>Aucune réservation passée.</p>
+  }
+</section>

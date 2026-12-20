@@ -1,0 +1,119 @@
+h1 {
+  margin-top: 0;
+}
+
+section {
+  margin-top: 2rem;
+}
+
+h2:focus {
+  outline: none;
+}
+
+h2:focus-visible {
+  outline: 3px solid var(--cw-bleu);
+}
+
+.reservations {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.carte {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  height: 100%;
+  padding: 1rem;
+  border: 1px solid var(--cw-inactif-bord);
+  border-radius: 8px;
+
+  h3,
+  p {
+    margin: 0;
+  }
+
+  h3 {
+    font-size: 1.1rem;
+  }
+}
+
+.statut {
+  font-weight: 600;
+
+  &.etat-libre {
+    color: var(--cw-libre-texte);
+  }
+
+  &.etat-complet {
+    color: var(--cw-complet-texte);
+  }
+
+  &.etat-inactif {
+    color: var(--cw-inactif-texte);
+  }
+}
+
+.bouton-annuler {
+  align-self: flex-start;
+  min-height: 2.75rem;
+  margin-top: auto;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--cw-complet-bord);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--cw-complet-texte);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: progress;
+  }
+}
+
+.historique {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid #d0d3d8;
+    text-align: left;
+  }
+
+  thead th {
+    border-bottom: 2px solid var(--cw-inactif-bord);
+  }
+}
+
+/* Petit écran : chaque ligne devient un bloc, sans défilement horizontal (WCAG 1.4.10) */
+@media (max-width: 40rem) {
+  .historique {
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+
+    tr {
+      display: block;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid #d0d3d8;
+    }
+
+    th,
+    td {
+      display: block;
+      padding: 0.1rem 0;
+      border: 0;
+    }
+  }
+}
