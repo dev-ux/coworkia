@@ -1,0 +1,138 @@
+<h1>Tableau de bord d'occupation</h1>
+
+<!-- Occupation en direct -->
+<section aria-labelledby="titre-direct" [attr.aria-busy]="direct.isLoading()">
+  <h2 id="titre-direct">En ce moment</h2>
+
+  @if (direct.error()) {
+    <p class="message-erreur">L'occupation en direct n'a pas pu être chargée. Rechargez la page pour réessayer.</p>
+  } @else if (direct.value(); as d) {
+    <p class="chiffre-cle">
+      <strong>{{ formatTaux(d.taux) }}</strong>
+      <span>des postes sont occupés : {{ d.postesOccupes }} sur {{ d.postesActifs }} postes en service.</span>
+    </p>
+    <p class="mise-a-jour">Mis à jour à {{ heureMiseAJour() }}, automatiquement à chaque réservation et chaque minute.</p>
+
+    <table class="tableau">
+      <caption>Occupation en direct par salle</caption>
+      <thead>
+        <tr>
+          <th scope="col">Salle</th>
+          <th scope="col">Postes occupés</th>
+          <th scope="col">Taux d'occupation</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (s of d.salles; track s.code) {
+          <tr>
+            <th scope="row">{{ s.nom }}</th>
+            <td>{{ s.postesOccupes }} sur {{ s.postesActifs }}</td>
+            <td>
+              <span class="taux">
+                <span class="taux__valeur">{{ formatTaux(s.taux) }}</span>
+                <span class="barre" aria-hidden="true"><span [style.width.%]="s.taux"></span></span>
+              </span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <p>Chargement de l'occupation…</p>
+  }
+</section>
+
+<!-- Historique -->
+<section aria-labelledby="titre-historique">
+  <h2 id="titre-historique">Historique</h2>
+
+  <form class="filtres" (submit)="$event.preventDefault()">
+    <fieldset>
+      <legend>Période</legend>
+      @for (p of periodes; track p.valeur) {
+        <label class="choix">
+          <input type="radio" name="periode" [value]="p.valeur" [ngModel]="periode()" (ngModelChange)="periode.set($event)">
+          {{ p.libelle }}
+        </label>
+      }
+    </fieldset>
+
+    <div class="champs">
+      <div class="champ">
+        <label for="au">Jusqu'au (inclus)</label>
+        <input id="au" type="date" name="au" [max]="aujourdhui" [ngModel]="au()" (ngModelChange)="changerDate($event)">
+      </div>
+      <div class="champ">
+        <label for="salle-comparee">Comparer avec une salle</label>
+        <select id="salle-comparee" name="salle" [ngModel]="salleComparee()" (ngModelChange)="salleComparee.set($event)">
+          <option value="">Aucune (site entier seulement)</option>
+          @for (s of historique.value()?.salles ?? []; track s.code) {
+            <option [value]="s.code">{{ s.nom }}</option>
+          }
+        </select>
+      </div>
+    </div>
+  </form>
+
+  <div class="export">
+    <button type="button" class="bouton-principal" aria-describedby="aide-export" [disabled]="exportEnCours()" (click)="exporter()">
+      {{ exportEnCours() ? 'Export en cours…' : 'Exporter en CSV' }}
+    </button>
+    <span id="aide-export" class="aide">Toutes les salles sur la période choisie, lisible dans Excel.</span>
+  </div>
+  <div role="alert">
+    @if (erreurExport(); as message) {
+      <p class="message-erreur">{{ message }}</p>
+    }
+  </div>
+
+  <div [attr.aria-busy]="historique.isLoading()">
+    @if (historique.error()) {
+      <p class="message-erreur">L'historique n'a pas pu être chargé. Rechargez la page pour réessayer.</p>
+    } @else if (historique.value(); as h) {
+      <h3>Occupation {{ titrePeriode() }}</h3>
+      @if (h.site.length === 0) {
+        <p class="message-info">Aucun relevé sur cette période (le site est fermé le week-end).</p>
+      } @else {
+        <figure class="graphique">
+          <div class="graphique__zone">
+            <canvas baseChart type="line" role="img" aria-labelledby="resume-graphique"
+                    [data]="donneesGraphique()" [options]="optionsGraphique"></canvas>
+          </div>
+          <figcaption id="resume-graphique">{{ resumeGraphique() }}</figcaption>
+        </figure>
+
+        <!-- Tableau de données : toutes les valeurs du graphique, pour toutes les salles -->
+        <div class="defilement" role="region" aria-labelledby="legende-donnees" tabindex="0">
+          <table class="tableau tableau--donnees">
+            <caption id="legende-donnees">
+              Taux d'occupation moyen {{ h.granularite === 'HEURE' ? 'par heure' : 'par jour' }}, {{ titrePeriode() }}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ h.granularite === 'HEURE' ? 'Heure' : 'Jour' }}</th>
+                <th scope="col">Site entier</th>
+                @for (s of h.salles; track s.code) {
+                  <th scope="col">{{ s.nom }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (l of lignes(); track l.libelle) {
+                <tr>
+                  <th scope="row">{{ l.libelle }}</th>
+                  <td>{{ formatTaux(l.site) }}</td>
+                  @for (t of l.salles; track $index) {
+                    <td>{{ t === null ? '–' : formatTaux(t) }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    } @else {
+      <p>Chargement de l'historique…</p>
+    }
+  </div>
+</section>

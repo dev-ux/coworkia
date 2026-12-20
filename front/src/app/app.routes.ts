@@ -32,5 +32,11 @@ export const routes: Routes = [
     canActivate: [connecteGarde, roleGarde('MEMBRE')],
     loadComponent: () => import('./features/reservations/reserver/reserver').then((m) => m.Reserver),
   },
+  {
+    path: 'occupation',
+    title: "Tableau de bord d'occupation",
+    canActivate: [connecteGarde, roleGarde('GESTIONNAIRE', 'ADMIN')],
+    loadComponent: () => import('./features/occupation/tableau-bord/tableau-bord').then((m) => m.TableauBord),
+  },
   { path: '**', redirectTo: 'plan' },
 ];
