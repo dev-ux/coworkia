@@ -236,15 +236,19 @@ Tous les points d'entrée sont documentés dans Swagger UI. Les principaux :
 | `POST` | `/api/auth/login` | – | connexion, renvoie le jeton d'accès |
 | `POST` | `/api/auth/refresh` | cookie refresh | renouvelle le jeton d'accès |
 | `POST` | `/api/auth/logout` | cookie refresh | révoque le refresh token et supprime le cookie |
-| `GET` | `/api/sites/{siteId}/zones` | authentifié | salles et nombre de postes libres |
-| `GET` | `/api/sites/{siteId}/zones/{zoneId}/espaces?debut=&fin=` | authentifié | postes d'une salle et leur état sur le créneau |
+| `GET` | `/api/sites/{siteId}` | authentifié | informations du site |
+| `GET` | `/api/sites/{siteId}/zones?debut=&fin=&pmr=` | authentifié | salles du plan et nombre de postes libres sur le créneau |
+| `GET` | `/api/sites/{siteId}/zones/{zoneId}?debut=&fin=&pmr=` | authentifié | détail d'une salle et état de chacun de ses postes |
+| `GET` | `/api/sites/{siteId}/espaces?debut=&fin=&pmr=&disponibles=` | authentifié | tous les postes du site (vue liste) |
 | `POST` | `/api/reservations` | MEMBRE | réserver un poste |
 | `GET` | `/api/reservations/moi` | MEMBRE | mes réservations |
 | `DELETE` | `/api/reservations/{id}` | MEMBRE (propriétaire) | annuler une réservation |
 | `GET` | `/api/occupation/sites/{siteId}` | GESTIONNAIRE, ADMIN | occupation en cours par salle |
 | `GET` | `/api/occupation/sites/{siteId}/historique?periode=JOUR\|SEMAINE\|MOIS` | GESTIONNAIRE, ADMIN | historique d'occupation |
 | `GET` | `/api/occupation/sites/{siteId}/export.csv` | GESTIONNAIRE, ADMIN | export CSV de l'historique |
-| `PATCH` | `/api/admin/espaces/{id}` | ADMIN | activer / désactiver un poste |
+| `PATCH` | `/api/admin/espaces/{id}` | ADMIN | activer / désactiver un poste (`{"actif": false}`) |
+
+Pour la consultation, `debut` et `fin` sont au format ISO 8601 avec fuseau (`2027-01-07T09:00:00+01:00`, avec `+` encodé en `%2B` dans l'URL). Sans créneau, l'état renvoyé est celui de l'instant présent. Un poste est `LIBRE`, `RESERVE` (réservation sur le créneau) ou `OCCUPE` (réservation en cours en ce moment) ; une salle est `LIBRE`, `PARTIEL` ou `COMPLET`. Un membre ou un gestionnaire ne peut consulter que son propre site (`403` sinon).
 
 Codes de retour à connaître : `400` donnée invalide, `401` jeton absent ou expiré, `403` droits insuffisants, `409` poste déjà réservé sur ce créneau, `429` trop de tentatives de connexion.
 
