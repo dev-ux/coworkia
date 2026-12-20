@@ -1,3 +1,9 @@
+/* Un élément Angular est « inline » par défaut : l'en-tête collant cesserait de l'être
+   au milieu de la page et pourrait masquer le focus (2.4.11). */
+:host {
+  display: block;
+}
+
 .entete {
   position: sticky;
   top: 0;
