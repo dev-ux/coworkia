@@ -34,9 +34,9 @@ La facturation, le multi-sites et le reporting avancé ne font pas partie du MVP
 | Couche | Technologie | Version |
 |---|---|---|
 | Back-end | Java | 21 (LTS) |
-| | Spring Boot (Web, Data JPA, Validation, WebSocket, Security, OAuth2 Resource Server) | 3.4 |
-| | Flyway (migrations SQL) | 10 |
-| | springdoc-openapi (Swagger UI) | 2.x |
+| | Spring Boot (Web MVC, Data JPA, Validation, WebSocket, Security, OAuth2 Resource Server) | 4.2 |
+| | Flyway (migrations SQL) | version gérée par Spring Boot |
+| | springdoc-openapi (Swagger UI) | 3.3 |
 | Base de données | PostgreSQL | 16 |
 | Front-end | Angular (composants standalone, signals) | 19 |
 | | Angular Material + CDK a11y | 19 |
