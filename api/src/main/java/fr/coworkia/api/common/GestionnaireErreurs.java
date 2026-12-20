@@ -5,6 +5,7 @@ import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -76,6 +77,22 @@ public class GestionnaireErreurs {
     public ProblemDetail introuvable(RessourceIntrouvableException e) {
         ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
         probleme.setTitle("Introuvable");
+        return probleme;
+    }
+
+    @ExceptionHandler(ConflitException.class)
+    public ProblemDetail conflit(ConflitException e) {
+        ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
+        probleme.setTitle("Action impossible");
+        return probleme;
+    }
+
+    /** Deux modifications simultanées de la même ressource (@Version) : la seconde est refusée. */
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ProblemDetail modificationConcurrente(OptimisticLockingFailureException e) {
+        ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+                "Cette ressource vient d'être modifiée par quelqu'un d'autre. Rechargez la page et réessayez.");
+        probleme.setTitle("Modification concurrente");
         return probleme;
     }
 
