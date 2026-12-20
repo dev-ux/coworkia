@@ -256,13 +256,15 @@ En résumé (le détail est dans le dossier de conception) :
 
 - API sans état protégée par Spring Security ; jeton d'accès JWT signé RS256, valable 15 minutes, gardé **en mémoire** côté Angular (jamais dans le `localStorage`) ;
 - refresh token opaque de 7 jours dans un cookie `HttpOnly; Secure; SameSite=Strict` limité au chemin `/api/auth`, à usage unique et stocké haché (SHA-256) en base. S'il est réutilisé après rotation, toutes les sessions de l'utilisateur sont révoquées ;
-- mots de passe hachés en Argon2id, connexion limitée à 5 essais par tranche de 15 minutes ;
+- mots de passe hachés en Argon2id ;
+- limitation des échecs de connexion avec Bucket4j : 5 par compte et 20 par adresse IP sur 15 minutes, puis réponse `429` avec l'en-tête `Retry-After`. La limite par IP est plus haute parce que tous les membres présents sur le site partagent la même IP publique. Les valeurs se règlent avec `coworkia.auth.limite.par-compte`, `par-ip` et `fenetre` ;
 - droits par rôle (`@PreAuthorize`) et contrôle de propriété dans les services (un membre ne peut pas annuler la réservation d'un autre) ;
 - validation de chaque DTO (Bean Validation), requêtes paramétrées JPA ;
 - en-têtes CSP, `X-Frame-Options: DENY`, CORS limité à l'origine du front ;
 - aucun secret dans le dépôt : clés et mots de passe passent par des variables d'environnement.
 
 > En local, le cookie `Secure` est accepté par les navigateurs sur `localhost`. En production, l'application doit être servie en HTTPS derrière un reverse proxy.
+> Dans ce cas, lancer l'API avec `SERVER_FORWARD_HEADERS_STRATEGY=native` pour que la limite par IP utilise l'adresse du client transmise par le proxy, et non celle du proxy.
 
 ## 10. Accessibilité
 

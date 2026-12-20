@@ -5,8 +5,10 @@ import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.ErrorResponse;
@@ -16,6 +18,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import fr.coworkia.api.auth.service.AuthentificationException;
+import fr.coworkia.api.auth.service.TropDeTentativesException;
 
 /**
  * Transforme les exceptions en réponses JSON homogènes (RFC 9457 "problem details").
@@ -54,6 +57,16 @@ public class GestionnaireErreurs {
         ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, e.getMessage());
         probleme.setTitle("Authentification refusée");
         return probleme;
+    }
+
+    /** 429 : limite de tentatives atteinte. Retry-After indique au client combien de secondes attendre. */
+    @ExceptionHandler(TropDeTentativesException.class)
+    public ResponseEntity<ProblemDetail> tropDeTentatives(TropDeTentativesException e) {
+        ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, e.getMessage());
+        probleme.setTitle("Trop de tentatives");
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(Math.max(1, e.getAttente().toSeconds())))
+                .body(probleme);
     }
 
     /** 403 levé par @PreAuthorize ou par un contrôle de propriété dans un service. */

@@ -34,6 +34,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokenService;
     private final JwtProperties proprietes;
+    private final LimiteurTentatives limiteur;
 
     /**
      * Hachage calculé une fois au démarrage, comparé quand l'e-mail est inconnu :
@@ -43,12 +44,14 @@ public class AuthService {
     private final String hashFactice;
 
     public AuthService(UtilisateurRepository utilisateurs, RefreshTokenRepository refreshTokens,
-                       PasswordEncoder passwordEncoder, TokenService tokenService, JwtProperties proprietes) {
+                       PasswordEncoder passwordEncoder, TokenService tokenService, JwtProperties proprietes,
+                       LimiteurTentatives limiteur) {
         this.utilisateurs = utilisateurs;
         this.refreshTokens = refreshTokens;
         this.passwordEncoder = passwordEncoder;
         this.tokenService = tokenService;
         this.proprietes = proprietes;
+        this.limiteur = limiteur;
         this.hashFactice = passwordEncoder.encode("mot-de-passe-factice");
     }
 
@@ -56,17 +59,24 @@ public class AuthService {
     public record Session(Utilisateur utilisateur, String jetonAcces, String jetonRafraichissement) {
     }
 
+    /**
+     * @param ip adresse du client, pour la limite de tentatives par IP
+     * @throws TropDeTentativesException si trop d'échecs récents pour ce compte ou cette IP
+     */
     @Transactional
-    public Session connecter(String email, String motDePasse) {
+    public Session connecter(String email, String motDePasse, String ip) {
+        limiteur.reserver(email, ip);
+
         Optional<Utilisateur> trouve = utilisateurs.findByEmail(email.trim());
         String hash = trouve.map(Utilisateur::getMotDePasseHash).orElse(hashFactice);
         boolean motDePasseCorrect = passwordEncoder.matches(motDePasse, hash);
 
         if (trouve.isEmpty() || !motDePasseCorrect) {
-            AUDIT.warn("connexion_echouee");
+            AUDIT.warn("connexion_echouee ip={}", ip);
             throw new AuthentificationException(IDENTIFIANTS_INVALIDES);
         }
 
+        limiteur.reussite(email, ip);
         Utilisateur utilisateur = trouve.get();
         AUDIT.info("connexion_reussie utilisateur={}", utilisateur.getId());
         return ouvrirSession(utilisateur);

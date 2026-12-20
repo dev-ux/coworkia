@@ -17,6 +17,7 @@ import fr.coworkia.api.auth.service.AuthService;
 import fr.coworkia.api.config.JwtProperties;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 @RestController
@@ -38,9 +39,13 @@ public class AuthController {
 
     @PostMapping("/login")
     @Operation(summary = "Connexion par e-mail et mot de passe",
-               description = "Renvoie un jeton d'accès (15 min) et pose le refresh token en cookie HttpOnly.")
-    public ResponseEntity<JetonReponse> login(@Valid @RequestBody ConnexionRequete requete) {
-        return reponse(authService.connecter(requete.email(), requete.motDePasse()));
+               description = "Renvoie un jeton d'accès (15 min) et pose le refresh token en cookie HttpOnly. "
+                       + "Après 5 échecs pour un même compte en 15 min, répond 429 avec l'en-tête Retry-After.")
+    public ResponseEntity<JetonReponse> login(@Valid @RequestBody ConnexionRequete requete,
+                                              HttpServletRequest http) {
+        // Derrière le reverse proxy, getRemoteAddr() renvoie l'IP du client à condition
+        // d'activer server.forward-headers-strategy (voir README, section Sécurité).
+        return reponse(authService.connecter(requete.email(), requete.motDePasse(), http.getRemoteAddr()));
     }
 
     @PostMapping("/refresh")
