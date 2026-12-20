@@ -16,6 +16,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import fr.coworkia.api.auth.service.AuthentificationException;
 import fr.coworkia.api.auth.service.TropDeTentativesException;
@@ -49,6 +50,32 @@ public class GestionnaireErreurs {
         ProblemDetail probleme = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST, "Le corps de la requête est absent ou mal formé.");
         probleme.setTitle("Requête invalide");
+        return probleme;
+    }
+
+    @ExceptionHandler(RequeteInvalideException.class)
+    public ProblemDetail requeteInvalide(RequeteInvalideException e) {
+        ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
+        probleme.setTitle("Requête invalide");
+        return probleme;
+    }
+
+    /** Paramètre d'URL au mauvais format (date, identifiant...). */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ProblemDetail parametreInvalide(MethodArgumentTypeMismatchException e) {
+        String detail = "Le paramètre « " + e.getName() + " » n'est pas au bon format.";
+        if (e.getRequiredType() != null && java.time.temporal.Temporal.class.isAssignableFrom(e.getRequiredType())) {
+            detail += " Format attendu : 2027-01-07T09:00:00+01:00.";
+        }
+        ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detail);
+        probleme.setTitle("Requête invalide");
+        return probleme;
+    }
+
+    @ExceptionHandler(RessourceIntrouvableException.class)
+    public ProblemDetail introuvable(RessourceIntrouvableException e) {
+        ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+        probleme.setTitle("Introuvable");
         return probleme;
     }
 
