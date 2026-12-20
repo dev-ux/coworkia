@@ -283,7 +283,7 @@ En résumé (le détail est dans le dossier de conception) :
 
 L'interface vise la conformité **WCAG 2.2 niveau AA**, contrôlée avec la grille **RGAA 4.1**. La démarche complète (besoins par profil, critères, outils et résultats des vérifications) est décrite dans [`docs/accessibilite.md`](docs/accessibilite.md).
 
-Le point le plus délicat est le plan : un plan graphique seul est inutilisable avec un lecteur d'écran. Le plan SVG est donc doublé d'une **vue liste** qui donne exactement les mêmes informations, et l'utilisateur peut basculer de l'un à l'autre à tout moment.
+Le point le plus délicat est le plan : un plan graphique seul est inutilisable avec un lecteur d'écran. Le plan, une grille de boutons disposés comme les salles du site, est donc doublé d'une **vue liste** qui donne exactement les mêmes informations, et l'utilisateur peut basculer de l'un à l'autre à tout moment.
 
 Correspondance entre les écrans, les composants Angular et les critères respectés :
 
@@ -299,7 +299,7 @@ Correspondance entre les écrans, les composants Angular et les critères respec
 
 Autres mesures appliquées partout : état d'un poste toujours indiqué par la couleur **et** une icône **et** un texte, contrastes de 4,5:1 minimum, page utilisable à 200 % de zoom et sur 320 px de large, respect de `prefers-reduced-motion`, filtre « Postes accessibles PMR ».
 
-Vérification : audit axe DevTools et Lighthouse sur chaque écran, navigation au clavier seul, tests avec NVDA + Firefox et VoiceOver + Safari.
+Vérification : audit axe-core sur les 15 états d'écran (0 erreur), parcours au clavier seul, 320 px, zoom 200 %, espacement du texte et couleurs forcées. Les tests avec NVDA et VoiceOver et l'audit RGAA complet restent à faire avant la mise en pilote (voir [`docs/accessibilite.md`](docs/accessibilite.md#6-limites-connues-et-écarts-avec-le-dossier)).
 
 ## 11. Conventions de travail
 
