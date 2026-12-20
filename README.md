@@ -240,9 +240,9 @@ Tous les points d'entrée sont documentés dans Swagger UI. Les principaux :
 | `GET` | `/api/sites/{siteId}/zones?debut=&fin=&pmr=` | authentifié | salles du plan et nombre de postes libres sur le créneau |
 | `GET` | `/api/sites/{siteId}/zones/{zoneId}?debut=&fin=&pmr=` | authentifié | détail d'une salle et état de chacun de ses postes |
 | `GET` | `/api/sites/{siteId}/espaces?debut=&fin=&pmr=&disponibles=` | authentifié | tous les postes du site (vue liste) |
-| `POST` | `/api/reservations` | MEMBRE | réserver un poste |
-| `GET` | `/api/reservations/moi` | MEMBRE | mes réservations |
-| `DELETE` | `/api/reservations/{id}` | MEMBRE (propriétaire) | annuler une réservation |
+| `POST` | `/api/reservations` | MEMBRE | réserver un poste (`{espaceId, debut, fin}`, 10 h maximum) |
+| `GET` | `/api/reservations/moi?historique=` | MEMBRE | mes réservations à venir, ou passées et annulées |
+| `DELETE` | `/api/reservations/{id}` | propriétaire, ou gestionnaire / admin du site | annuler une réservation |
 | `GET` | `/api/occupation/sites/{siteId}` | GESTIONNAIRE, ADMIN | occupation en cours par salle |
 | `GET` | `/api/occupation/sites/{siteId}/historique?periode=JOUR\|SEMAINE\|MOIS` | GESTIONNAIRE, ADMIN | historique d'occupation |
 | `GET` | `/api/occupation/sites/{siteId}/export.csv` | GESTIONNAIRE, ADMIN | export CSV de l'historique |
@@ -250,9 +250,16 @@ Tous les points d'entrée sont documentés dans Swagger UI. Les principaux :
 
 Pour la consultation, `debut` et `fin` sont au format ISO 8601 avec fuseau (`2027-01-07T09:00:00+01:00`, avec `+` encodé en `%2B` dans l'URL). Sans créneau, l'état renvoyé est celui de l'instant présent. Un poste est `LIBRE`, `RESERVE` (réservation sur le créneau) ou `OCCUPE` (réservation en cours en ce moment) ; une salle est `LIBRE`, `PARTIEL` ou `COMPLET`. Un membre ou un gestionnaire ne peut consulter que son propre site (`403` sinon).
 
-Codes de retour à connaître : `400` donnée invalide, `401` jeton absent ou expiré, `403` droits insuffisants, `409` poste déjà réservé sur ce créneau, `429` trop de tentatives de connexion.
+Codes de retour à connaître : `400` donnée invalide, `401` jeton absent ou expiré, `403` droits insuffisants, `409` poste déjà réservé sur ce créneau (la réponse contient `alternatives` : jusqu'à 5 postes libres, de la même salle en priorité), `429` trop de tentatives de connexion.
 
-**Temps réel** : le front se connecte en STOMP sur `/ws` (avec repli SockJS) en transmettant le JWT au `CONNECT`, puis s'abonne à `/topic/sites/{siteId}/occupation`. Chaque réservation ou annulation y est publiée une fois la transaction validée, ce qui met à jour le plan de tous les écrans ouverts sans rechargement.
+**Temps réel** : le front se connecte en STOMP sur `/ws` (SockJS) ou `/ws/websocket` (WebSocket natif) en transmettant le JWT dans l'en-tête `Authorization` de la trame `CONNECT`, puis s'abonne à `/topic/sites/{siteId}/occupation` (son propre site uniquement). Chaque réservation, annulation ou (dés)activation de poste y est publiée une fois la transaction validée, ce qui met à jour le plan de tous les écrans ouverts sans rechargement. Le canal est en lecture seule.
+
+```json
+{ "type": "RESERVATION_CREEE", "espaceId": "…", "espaceCode": "CA-05", "zoneCode": "CA",
+  "debut": "2027-01-07T08:00:00Z", "fin": "2027-01-07T11:00:00Z", "horodatage": "…" }
+```
+
+`type` vaut `RESERVATION_CREEE`, `RESERVATION_ANNULEE`, `POSTE_ACTIVE` ou `POSTE_DESACTIVE` (sans `debut` ni `fin` pour ces deux derniers). Le message ne contient aucune donnée personnelle.
 
 ## 9. Sécurité
 
