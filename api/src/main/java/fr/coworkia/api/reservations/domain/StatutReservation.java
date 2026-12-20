@@ -3,6 +3,6 @@ package fr.coworkia.api.reservations.domain;
 public enum StatutReservation {
     CONFIRMEE,
     ANNULEE,
-    /** Créneau passé. Calculé à l'affichage pour l'instant (voir ReservationDto). */
+    /** Créneau passé. Posé par la tâche ClotureReservations (et déjà affiché ainsi avant son passage). */
     TERMINEE
 }

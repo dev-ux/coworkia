@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 import fr.coworkia.api.reservations.domain.Reservation;
@@ -56,4 +57,15 @@ public interface ReservationRepository extends JpaRepository<Reservation, UUID> 
             order by r.debut desc
             """)
     List<Reservation> findHistorique(UUID utilisateurId, Instant maintenant, Limit limite);
+
+    /** Clôture des réservations confirmées dont le créneau est terminé. */
+    @Modifying
+    @Query("""
+            update Reservation r
+            set r.statut = fr.coworkia.api.reservations.domain.StatutReservation.TERMINEE,
+                r.version = r.version + 1
+            where r.statut = fr.coworkia.api.reservations.domain.StatutReservation.CONFIRMEE
+              and r.fin <= :maintenant
+            """)
+    int terminerEchues(Instant maintenant);
 }
