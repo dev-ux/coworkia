@@ -1,0 +1,21 @@
+# Clés et secrets
+api/keys/
+*.pem
+.env
+.env.*
+
+# Java / Maven
+api/target/
+*.class
+*.log
+
+# Angular / Node
+front/node_modules/
+front/dist/
+front/.angular/
+
+# IDE et système
+.idea/
+.vscode/
+*.iml
+.DS_Store
