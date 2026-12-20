@@ -1,0 +1,83 @@
+package fr.coworkia.api.common;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.ErrorResponse;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import fr.coworkia.api.auth.service.AuthentificationException;
+
+/**
+ * Transforme les exceptions en réponses JSON homogènes (RFC 9457 "problem details").
+ * Les messages sont rédigés pour être affichés tels quels à l'utilisateur :
+ * ils disent ce qui ne va pas et comment le corriger.
+ */
+@RestControllerAdvice
+public class GestionnaireErreurs {
+
+    private static final Logger LOG = LoggerFactory.getLogger(GestionnaireErreurs.class);
+
+    /** 400 : données invalides, avec le détail par champ (pour aria-describedby côté front). */
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ProblemDetail donneesInvalides(MethodArgumentNotValidException e) {
+        ProblemDetail probleme = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST, "Certains champs ne sont pas valides.");
+        probleme.setTitle("Données invalides");
+        Map<String, String> erreurs = new LinkedHashMap<>();
+        for (FieldError erreur : e.getBindingResult().getFieldErrors()) {
+            erreurs.putIfAbsent(erreur.getField(), erreur.getDefaultMessage());
+        }
+        probleme.setProperty("erreurs", erreurs);
+        return probleme;
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ProblemDetail corpsIllisible(HttpMessageNotReadableException e) {
+        ProblemDetail probleme = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST, "Le corps de la requête est absent ou mal formé.");
+        probleme.setTitle("Requête invalide");
+        return probleme;
+    }
+
+    @ExceptionHandler(AuthentificationException.class)
+    public ProblemDetail authentification(AuthentificationException e) {
+        ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, e.getMessage());
+        probleme.setTitle("Authentification refusée");
+        return probleme;
+    }
+
+    /** 403 levé par @PreAuthorize ou par un contrôle de propriété dans un service. */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ProblemDetail accesRefuse(AccessDeniedException e) {
+        ProblemDetail probleme = ProblemDetail.forStatusAndDetail(
+                HttpStatus.FORBIDDEN, "Vous n'avez pas les droits pour cette action.");
+        probleme.setTitle("Accès refusé");
+        return probleme;
+    }
+
+    /**
+     * 500 : on journalise le détail mais on ne le renvoie jamais au client.
+     * Les exceptions de Spring MVC (404, 405, 415...) gardent leur propre statut.
+     */
+    @ExceptionHandler(Exception.class)
+    public ProblemDetail erreurInattendue(Exception e) {
+        if (e instanceof ErrorResponse erreurSpring) {
+            return erreurSpring.getBody();
+        }
+        LOG.error("Erreur inattendue", e);
+        ProblemDetail probleme = ProblemDetail.forStatusAndDetail(
+                HttpStatus.INTERNAL_SERVER_ERROR, "Une erreur inattendue est survenue. Réessayez plus tard.");
+        probleme.setTitle("Erreur interne");
+        return probleme;
+    }
+}

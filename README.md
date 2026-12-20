@@ -235,7 +235,7 @@ Tous les points d'entrée sont documentés dans Swagger UI. Les principaux :
 |---|---|---|---|
 | `POST` | `/api/auth/login` | – | connexion, renvoie le jeton d'accès |
 | `POST` | `/api/auth/refresh` | cookie refresh | renouvelle le jeton d'accès |
-| `POST` | `/api/auth/logout` | authentifié | révoque le refresh token |
+| `POST` | `/api/auth/logout` | cookie refresh | révoque le refresh token et supprime le cookie |
 | `GET` | `/api/sites/{siteId}/zones` | authentifié | salles et nombre de postes libres |
 | `GET` | `/api/sites/{siteId}/zones/{zoneId}/espaces?debut=&fin=` | authentifié | postes d'une salle et leur état sur le créneau |
 | `POST` | `/api/reservations` | MEMBRE | réserver un poste |
@@ -255,7 +255,7 @@ Codes de retour à connaître : `400` donnée invalide, `401` jeton absent ou ex
 En résumé (le détail est dans le dossier de conception) :
 
 - API sans état protégée par Spring Security ; jeton d'accès JWT signé RS256, valable 15 minutes, gardé **en mémoire** côté Angular (jamais dans le `localStorage`) ;
-- refresh token opaque de 7 jours dans un cookie `HttpOnly; Secure; SameSite=Strict`, à usage unique et stocké haché en base ;
+- refresh token opaque de 7 jours dans un cookie `HttpOnly; Secure; SameSite=Strict` limité au chemin `/api/auth`, à usage unique et stocké haché (SHA-256) en base. S'il est réutilisé après rotation, toutes les sessions de l'utilisateur sont révoquées ;
 - mots de passe hachés en Argon2id, connexion limitée à 5 essais par tranche de 15 minutes ;
 - droits par rôle (`@PreAuthorize`) et contrôle de propriété dans les services (un membre ne peut pas annuler la réservation d'un autre) ;
 - validation de chaque DTO (Bean Validation), requêtes paramétrées JPA ;
