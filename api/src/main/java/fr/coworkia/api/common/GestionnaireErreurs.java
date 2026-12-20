@@ -65,8 +65,13 @@ public class GestionnaireErreurs {
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ProblemDetail parametreInvalide(MethodArgumentTypeMismatchException e) {
         String detail = "Le paramètre « " + e.getName() + " » n'est pas au bon format.";
-        if (e.getRequiredType() != null && java.time.temporal.Temporal.class.isAssignableFrom(e.getRequiredType())) {
-            detail += " Format attendu : 2027-01-07T09:00:00+01:00.";
+        Class<?> type = e.getRequiredType();
+        if (type != null && java.time.temporal.Temporal.class.isAssignableFrom(type)) {
+            detail += type == java.time.LocalDate.class
+                    ? " Format attendu : 2027-01-07."
+                    : " Format attendu : 2027-01-07T09:00:00+01:00.";
+        } else if (type != null && type.isEnum()) {
+            detail += " Valeurs possibles : " + java.util.Arrays.toString(type.getEnumConstants()) + ".";
         }
         ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detail);
         probleme.setTitle("Requête invalide");

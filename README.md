@@ -244,11 +244,13 @@ Tous les points d'entrée sont documentés dans Swagger UI. Les principaux :
 | `GET` | `/api/reservations/moi?historique=` | MEMBRE | mes réservations à venir, ou passées et annulées |
 | `DELETE` | `/api/reservations/{id}` | propriétaire, ou gestionnaire / admin du site | annuler une réservation |
 | `GET` | `/api/occupation/sites/{siteId}` | GESTIONNAIRE, ADMIN | occupation en cours par salle |
-| `GET` | `/api/occupation/sites/{siteId}/historique?periode=JOUR\|SEMAINE\|MOIS` | GESTIONNAIRE, ADMIN | historique d'occupation |
-| `GET` | `/api/occupation/sites/{siteId}/export.csv` | GESTIONNAIRE, ADMIN | export CSV de l'historique |
+| `GET` | `/api/occupation/sites/{siteId}/historique?periode=JOUR\|SEMAINE\|MOIS&au=` | GESTIONNAIRE, ADMIN | historique d'occupation : la journée heure par heure, ou les 7 / 30 derniers jours jour par jour (`au` = dernier jour inclus, aujourd'hui par défaut) |
+| `GET` | `/api/occupation/sites/{siteId}/export.csv?periode=&au=` | GESTIONNAIRE, ADMIN | export CSV de l'historique (séparateur `;`, virgule décimale, UTF-8 avec BOM : s'ouvre directement dans Excel) |
 | `PATCH` | `/api/admin/espaces/{id}` | ADMIN | activer / désactiver un poste (`{"actif": false}`) |
 
 Pour la consultation, `debut` et `fin` sont au format ISO 8601 avec fuseau (`2027-01-07T09:00:00+01:00`, avec `+` encodé en `%2B` dans l'URL). Sans créneau, l'état renvoyé est celui de l'instant présent. Un poste est `LIBRE`, `RESERVE` (réservation sur le créneau) ou `OCCUPE` (réservation en cours en ce moment) ; une salle est `LIBRE`, `PARTIEL` ou `COMPLET`. Un membre ou un gestionnaire ne peut consulter que son propre site (`403` sinon).
+
+**Historique d'occupation** : une tâche planifiée enregistre toutes les 15 minutes, pendant les heures d'ouverture, le taux d'occupation de chaque salle (table `occupation_snapshot`). Les graphiques lisent ces relevés plutôt que toutes les réservations. La même tâche passe au statut `TERMINEE` les réservations dont le créneau est fini. Réglages : `coworkia.occupation.cron`, `ouverture` (08:00), `fermeture` (20:00) et `jours-ouvres` (du lundi au vendredi).
 
 Codes de retour à connaître : `400` donnée invalide, `401` jeton absent ou expiré, `403` droits insuffisants, `409` poste déjà réservé sur ce créneau (la réponse contient `alternatives` : jusqu'à 5 postes libres, de la même salle en priorité), `429` trop de tentatives de connexion.
 
