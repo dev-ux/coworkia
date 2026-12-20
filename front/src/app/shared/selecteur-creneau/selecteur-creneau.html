@@ -1,0 +1,29 @@
+<fieldset class="creneau">
+  <legend>Créneau</legend>
+
+  <div class="creneau__champs">
+    <div class="champ">
+      <label for="creneau-date">Jour</label>
+      <input id="creneau-date" type="date" [min]="aujourdhui"
+             [ngModel]="creneau().date" (ngModelChange)="changerDate($event)">
+    </div>
+
+    <div class="champ">
+      <label for="creneau-debut">De</label>
+      <select id="creneau-debut" [ngModel]="creneau().debut" (ngModelChange)="changerDebut($event)">
+        @for (h of heuresDebut; track h) {
+          <option [value]="h">{{ heureLisible(h) }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="champ">
+      <label for="creneau-fin">À</label>
+      <select id="creneau-fin" [ngModel]="creneau().fin" (ngModelChange)="changerFin($event)">
+        @for (h of heuresFin(); track h) {
+          <option [value]="h">{{ heureLisible(h) }}</option>
+        }
+      </select>
+    </div>
+  </div>
+</fieldset>

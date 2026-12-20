@@ -1,0 +1,101 @@
+.entete {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;          // se replie sur deux lignes en petit écran (1.4.10)
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--cw-bleu);
+  color: #fff;
+
+  a,
+  .bouton-lien {
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline-color: #fff;     // le bleu du focus serait invisible sur l'en-tête bleu
+  }
+}
+
+.entete__marque {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 1.125rem;
+}
+
+.entete__site {
+  font-weight: 400;
+}
+
+.entete__nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  a {
+    display: inline-block;
+    padding: 0.5rem 0.25rem;   // cible d'au moins 24 px de haut (2.5.8)
+    text-decoration: none;
+    border-bottom: 3px solid transparent;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    // Page courante : soulignement épais, pas seulement une couleur (1.4.1)
+    &.actif {
+      border-bottom-color: #fff;
+      font-weight: 600;
+    }
+  }
+}
+
+.entete__compte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-left: auto;
+}
+
+.entete__role {
+  opacity: 0.9;
+}
+
+.bouton-lien {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.contenu {
+  max-width: 75rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+
+  &:focus {
+    outline: none;   // focus programmatique uniquement, pas d'élément interactif
+  }
+}
+
+@media (max-width: 40rem) {
+  .entete {
+    padding: 0.75rem 1rem;
+  }
+
+  .contenu {
+    padding: 1rem;
+  }
+}

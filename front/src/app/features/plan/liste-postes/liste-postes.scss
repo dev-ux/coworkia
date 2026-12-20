@@ -1,0 +1,93 @@
+/* Le tableau défile seul en petit écran, la page ne défile jamais horizontalement (1.4.10).
+   La zone est focalisable pour pouvoir la faire défiler au clavier. */
+.defilement {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+caption {
+  margin-bottom: 0.5rem;
+  text-align: left;
+  font-weight: 600;
+}
+
+th,
+td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #c4c7cc;
+  text-align: left;
+  vertical-align: middle;
+}
+
+thead th {
+  border-bottom: 2px solid var(--cw-texte);
+  white-space: nowrap;
+}
+
+tbody th {
+  font-weight: 600;
+}
+
+.tri {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  cursor: pointer;
+}
+
+.etat {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid;
+  border-radius: 999px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.etat-libre {
+  background: var(--cw-libre-fond);
+  border-color: var(--cw-libre-bord);
+  color: var(--cw-libre-texte);
+}
+
+.etat-partiel {
+  background: var(--cw-partiel-fond);
+  border-color: var(--cw-partiel-bord);
+  color: var(--cw-partiel-texte);
+}
+
+.etat-complet {
+  background: var(--cw-complet-fond);
+  border-color: var(--cw-complet-bord);
+  color: var(--cw-complet-texte);
+}
+
+.etat-inactif {
+  background: var(--cw-inactif-fond);
+  border-color: var(--cw-inactif-bord);
+  border-style: dashed;
+  color: var(--cw-inactif-texte);
+}
+
+.reserver {
+  min-height: 2.75rem;
+  padding: 0.4rem 0.9rem;
+  border: 0;
+  border-radius: 4px;
+  background: var(--cw-bleu);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

@@ -1,0 +1,84 @@
+.aide {
+  margin: 0 0 0.75rem;
+  color: var(--cw-texte-secondaire);
+}
+
+.plan {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+/* Sur petit écran, les salles se suivent dans l'ordre du plan (lecture linéaire, 1.4.10) */
+@media (max-width: 47.99rem) {
+  .salle {
+    grid-column: auto !important;
+    grid-row: auto !important;
+  }
+}
+
+@media (min-width: 48rem) {
+  .plan {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.salle {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  min-height: 6.5rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid;
+  border-radius: 8px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    box-shadow: 0 2px 6px rgb(0 0 0 / 20%);
+  }
+
+  &--active {
+    outline: 3px solid var(--cw-bleu);
+    outline-offset: 2px;
+  }
+}
+
+.salle__nom {
+  font-weight: 700;
+  font-size: 1.125rem;
+}
+
+.salle__code {
+  font-weight: 400;
+}
+
+.salle__etat {
+  font-weight: 600;
+}
+
+.etat-libre {
+  background: var(--cw-libre-fond);
+  border-color: var(--cw-libre-bord);
+  color: var(--cw-libre-texte);
+}
+
+.etat-partiel {
+  background: var(--cw-partiel-fond);
+  border-color: var(--cw-partiel-bord);
+  color: var(--cw-partiel-texte);
+}
+
+/* Hachures en plus de la couleur pour les salles complètes (daltonisme) */
+.etat-complet {
+  background: repeating-linear-gradient(135deg, var(--cw-complet-fond) 0 10px, #fff 10px 14px);
+  border-color: var(--cw-complet-bord);
+  color: var(--cw-complet-texte);
+}
+
+.legende {
+  margin-top: 0.75rem;
+  color: var(--cw-texte-secondaire);
+}

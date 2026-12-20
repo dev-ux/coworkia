@@ -1,0 +1,21 @@
+.connexion {
+  max-width: 28rem;
+  margin: 2rem auto;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.indication {
+  margin: 0 0 0.5rem;
+  color: var(--cw-texte-secondaire);
+}
+
+button[type='submit'] {
+  align-self: flex-start;
+  min-height: 2.75rem;
+}

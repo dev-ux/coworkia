@@ -1,0 +1,114 @@
+.detail {
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem 1.25rem;
+  border: 1px solid var(--cw-inactif-bord);
+  border-radius: 8px;
+}
+
+.detail__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+
+  h2 {
+    margin: 0;
+    font-size: 1.25rem;
+
+    &:focus {
+      outline: none;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--cw-bleu);
+    }
+  }
+}
+
+.detail__creneau {
+  color: var(--cw-texte-secondaire);
+}
+
+.bouton-secondaire {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--cw-bleu);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--cw-bleu);
+  font: inherit;
+  cursor: pointer;
+}
+
+.postes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.rangee {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.poste {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 6.5rem;
+  min-height: 4rem;       // bien au-delà des 44 × 44 px recommandés
+  padding: 0.5rem;
+  border: 2px solid;
+  border-radius: 6px;
+  font: inherit;
+  cursor: pointer;
+
+  &[aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+}
+
+.poste__code {
+  font-weight: 700;
+}
+
+.poste__etat {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.poste__pmr {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0 0.25rem;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+}
+
+.etat-libre {
+  background: var(--cw-libre-fond);
+  border-color: var(--cw-libre-bord);
+  color: var(--cw-libre-texte);
+}
+
+.etat-partiel {
+  background: var(--cw-partiel-fond);
+  border-color: var(--cw-partiel-bord);
+  color: var(--cw-partiel-texte);
+}
+
+.etat-complet {
+  background: repeating-linear-gradient(135deg, var(--cw-complet-fond) 0 10px, #fff 10px 14px);
+  border-color: var(--cw-complet-bord);
+  color: var(--cw-complet-texte);
+}
+
+.etat-inactif {
+  background: var(--cw-inactif-fond);
+  border-color: var(--cw-inactif-bord);
+  border-style: dashed;
+  color: var(--cw-inactif-texte);
+}

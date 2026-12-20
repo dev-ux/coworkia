@@ -1,0 +1,38 @@
+<a class="lien-evitement" href="#contenu" (click)="allerAuContenu($event)">Aller au contenu</a>
+
+<header class="entete">
+  <div class="entete__marque">
+    <span class="entete__logo" aria-hidden="true">◼</span>
+    <span>Coworkia <span class="entete__site">· Paris République</span></span>
+  </div>
+
+  @if (auth.utilisateur(); as utilisateur) {
+    <nav class="entete__nav" aria-label="Navigation principale">
+      <ul>
+        <li><a routerLink="/plan" routerLinkActive="actif" ariaCurrentWhenActive="page">Plan du site</a></li>
+        @if (utilisateur.role === 'MEMBRE') {
+          <li>
+            <a routerLink="/reservations" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Mes réservations</a>
+          </li>
+        }
+        @if (auth.estGestionnaire()) {
+          <li>
+            <a routerLink="/occupation" routerLinkActive="actif" ariaCurrentWhenActive="page">Tableau de bord</a>
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <div class="entete__compte">
+      <span>
+        {{ utilisateur.prenom }} {{ utilisateur.nom }}
+        <span class="entete__role">({{ libellesRoles[utilisateur.role] }})</span>
+      </span>
+      <button type="button" class="bouton-lien" (click)="auth.deconnecter()">Se déconnecter</button>
+    </div>
+  }
+</header>
+
+<main id="contenu" #contenu tabindex="-1" class="contenu">
+  <router-outlet />
+</main>

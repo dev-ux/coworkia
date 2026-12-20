@@ -1,0 +1,63 @@
+<h1>Plan du site Paris République</h1>
+<p class="intro">
+  Choisissez un créneau pour voir les postes libres, salle par salle.
+  Le plan se met à jour tout seul quand un poste est réservé ou libéré.
+</p>
+
+<div class="filtres">
+  <app-selecteur-creneau [creneau]="creneau()" (creneauChange)="changerCreneau($event)" />
+
+  <div class="filtres__options">
+    <label class="case">
+      <input type="checkbox" [ngModel]="pmr()" (ngModelChange)="changerPmr($event)">
+      Postes accessibles PMR uniquement
+    </label>
+
+    @if (vue() === 'liste') {
+      <label class="case">
+        <input type="checkbox" [ngModel]="disponibles()" (ngModelChange)="disponibles.set($event)">
+        Postes libres uniquement
+      </label>
+    }
+
+    <mat-button-toggle-group aria-label="Mode d'affichage" [value]="vue()" (change)="vue.set($event.value)">
+      <mat-button-toggle value="plan">Plan</mat-button-toggle>
+      <mat-button-toggle value="liste">Liste</mat-button-toggle>
+    </mat-button-toggle-group>
+  </div>
+</div>
+
+<div role="alert">
+  @if (erreur(); as message) {
+    <p class="message-erreur">{{ message }}</p>
+  }
+</div>
+
+<p class="etat-chargement">
+  @if (zones.isLoading()) {
+    Chargement…
+  } @else if (miseAJour(); as date) {
+    {{ totalLibres().libres }} postes libres sur {{ totalLibres().total }} · mis à jour à {{ date | date: 'HH:mm:ss' }}
+  }
+</p>
+
+@if (vue() === 'plan') {
+  <section aria-labelledby="titre-plan" [attr.aria-busy]="zones.isLoading()">
+    <h2 id="titre-plan" class="sr-only">Plan des salles</h2>
+    @if (zones.value(); as listeZones) {
+      <app-plan-salles [zones]="listeZones" [zoneActive]="zoneOuverte()" (ouvrir)="ouvrirSalle($event.id)" />
+    }
+  </section>
+
+  @if (zoneOuverte() && detail.value(); as detailZone) {
+    <app-detail-salle [detail]="detailZone" [creneau]="creneau()" [peutReserver]="peutReserver()"
+                      (fermer)="fermerSalle()" />
+  }
+} @else {
+  <section aria-labelledby="titre-liste" [attr.aria-busy]="liste.isLoading()">
+    <h2 id="titre-liste">Liste des postes</h2>
+    @if (liste.value(); as espaces) {
+      <app-liste-postes [espaces]="espaces" [creneau]="creneau()" [peutReserver]="peutReserver()" />
+    }
+  </section>
+}

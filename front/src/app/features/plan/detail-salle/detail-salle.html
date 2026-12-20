@@ -1,0 +1,45 @@
+<section id="detail-salle" class="detail" aria-labelledby="titre-salle">
+  <div class="detail__entete">
+    <h2 id="titre-salle" #titre tabindex="-1">
+      Salle {{ detail().zone.nom }} · {{ libellePostesLibres(detail().zone.postesLibres, detail().zone.postesReservables) }}
+    </h2>
+    <button type="button" class="bouton-secondaire" (click)="fermer.emit()">
+      Fermer la salle {{ detail().zone.nom }}
+    </button>
+  </div>
+  <p class="detail__creneau">Créneau : {{ libelleCreneau() }}</p>
+
+  <div role="alert">
+    @if (message(); as texte) {
+      <p class="message-erreur">{{ texte }}</p>
+    }
+  </div>
+
+  <div class="postes" role="group" [attr.aria-label]="'Postes de la salle ' + detail().zone.nom">
+    @for (rangee of rangees(); track $index) {
+      <div class="rangee">
+        @for (poste of rangee; track poste.id) {
+          <!-- Nom accessible = texte du bouton (visible + compléments .sr-only) :
+               « Poste AT-07, Libre, accessible PMR, équipements : écran, prise, lampe » (WCAG 2.5.3) -->
+          <button type="button" class="poste {{ etat(poste).classe }}"
+                  [attr.aria-disabled]="!poste.reservable || !peutReserver()"
+                  (click)="choisir(poste)">
+            <span class="poste__code"><span class="sr-only">Poste </span>{{ poste.code }}</span>
+            <span class="poste__etat">
+              <span class="sr-only">, </span><span aria-hidden="true">{{ etat(poste).symbole }}</span>
+              {{ etat(poste).libelle }}
+            </span>
+            @if (poste.accessiblePmr) {
+              <span class="poste__pmr"><span class="sr-only">, accessible </span>PMR</span>
+            }
+            <span class="sr-only">, équipements : {{ equipements(poste) }}</span>
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  @if (detail().espaces.length === 0) {
+    <p>Aucun poste ne correspond aux filtres choisis dans cette salle.</p>
+  }
+</section>

@@ -38,9 +38,9 @@ La facturation, le multi-sites et le reporting avancé ne font pas partie du MVP
 | | Flyway (migrations SQL) | version gérée par Spring Boot |
 | | springdoc-openapi (Swagger UI) | 3.3 |
 | Base de données | PostgreSQL | 16 |
-| Front-end | Angular (composants standalone, signals) | 19 |
-| | Angular Material + CDK a11y | 19 |
-| | Chart.js (ng2-charts) | 4 |
+| Front-end | Angular (composants standalone, signals, sans zone.js) | 22 |
+| | Angular Material + CDK a11y | 22 |
+| | Chart.js (ng2-charts) | 4 (11) |
 | | @stomp/rx-stomp + SockJS | – |
 | Build | Maven (wrapper fourni), npm | – |
 
@@ -82,9 +82,9 @@ Chaque module de l'API suit le même découpage en couches :
 | Outil | Version minimale | Vérification |
 |---|---|---|
 | JDK | 21 | `java -version` |
-| Node.js | 22 | `node -v` |
+| Node.js | 22.22 ou plus (24 et 26 conviennent aussi) | `node -v` |
 | npm | 10 | `npm -v` |
-| Angular CLI | 19 | `npx ng version` |
+| Angular CLI | 22 (installé avec le projet) | `npx ng version` |
 | PostgreSQL | 16 | `psql --version` |
 | OpenSSL | – | `openssl version` (pour générer les clés JWT) |
 
@@ -289,13 +289,13 @@ Correspondance entre les écrans, les composants Angular et les critères respec
 
 | Écran | Composant Angular | Ce qui est fait | Critères WCAG |
 |---|---|---|---|
-| Plan du site | `features/plan/plan-site.component` | 8 salles en boutons nommés (« Atlas, 14 postes libres sur 20 ») ; navigation aux flèches ; bascule Plan / Liste | 1.1.1, 2.1.1, 2.4.7 |
-| Vue liste | `features/plan/liste-postes.component` | tableau Salle · Poste · État · PMR avec `th scope`, tri au clavier | 1.3.1 |
-| Détail d'une salle | `features/plan/detail-salle.component` | grille de postes, chaque poste est un bouton de 44 × 44 px minimum avec son état écrit | 2.5.8, 1.4.1 |
-| Réservation | `features/reservations/reserver.component` | 3 étapes (créneau → poste → confirmation), champs étiquetés, erreurs reliées au champ, récapitulatif | 3.3.1, 3.3.3, 3.3.7 |
-| Mises à jour en direct | `shared/annonce-live.service` | annonce via `LiveAnnouncer` (`aria-live="polite"`), sans déplacer le focus, au plus une fois toutes les 5 s | 4.1.3 |
-| Tableau de bord gestionnaire | `features/occupation/tableau-bord.component` | graphique doublé d'un tableau de données, export CSV | 1.1.1, 1.3.1 |
-| Toutes les pages | `core/layout/app-shell.component` | liens d'évitement, landmarks, `lang="fr"`, titre unique par page, en-tête qui ne masque pas le focus | 2.4.1, 2.4.11, 3.1.1 |
+| Plan du site | `features/plan/plan-salles` | 8 salles en boutons nommés (« Atlas, 14 postes libres sur 20 ») ; navigation aux flèches ; bascule Plan / Liste | 1.1.1, 2.1.1, 2.4.7 |
+| Vue liste | `features/plan/liste-postes` | tableau Salle · Poste · État · PMR avec `th scope`, tri au clavier | 1.3.1 |
+| Détail d'une salle | `features/plan/detail-salle` | grille de postes, chaque poste est un bouton de 44 × 44 px minimum avec son état écrit | 2.5.8, 1.4.1 |
+| Réservation | `features/reservations/reserver` | 3 étapes (créneau → poste → confirmation), champs étiquetés, erreurs reliées au champ, récapitulatif | 3.3.1, 3.3.3, 3.3.7 |
+| Mises à jour en direct | `shared/annonceur.service` | annonce via `LiveAnnouncer` (`aria-live="polite"`), sans déplacer le focus, au plus une fois toutes les 5 s | 4.1.3 |
+| Tableau de bord gestionnaire | `features/occupation/tableau-bord` | graphique doublé d'un tableau de données, export CSV | 1.1.1, 1.3.1 |
+| Toutes les pages | `app` (coquille) et `core/layout/titre.strategy` | liens d'évitement, landmarks, `lang="fr"`, titre unique par page, en-tête qui ne masque pas le focus | 2.4.1, 2.4.11, 3.1.1 |
 
 Autres mesures appliquées partout : état d'un poste toujours indiqué par la couleur **et** une icône **et** un texte, contrastes de 4,5:1 minimum, page utilisable à 200 % de zoom et sur 320 px de large, respect de `prefers-reduced-motion`, filtre « Postes accessibles PMR ».
 

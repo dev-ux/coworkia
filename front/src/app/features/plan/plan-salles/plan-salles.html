@@ -1,0 +1,30 @@
+<p id="aide-plan" class="aide">
+  Utilisez les flèches pour passer d'une salle à l'autre, puis Entrée pour afficher ses postes.
+</p>
+
+<div class="plan" role="group" aria-label="Salles du site" aria-describedby="aide-plan">
+  @for (zone of zones(); track zone.id; let i = $index) {
+    <button #bouton type="button"
+            class="salle {{ etats[zone.etat].classe }}"
+            [class.salle--active]="zone.id === zoneActive()"
+            [style.grid-column]="zone.planX + 1"
+            [style.grid-row]="zone.planY + 1"
+            [attr.tabindex]="i === indexFocus ? 0 : -1"
+            [attr.aria-expanded]="zone.id === zoneActive()"
+            aria-controls="detail-salle"
+            (focus)="indexFocus = i"
+            (keydown)="clavier($event, i)"
+            (click)="ouvrir.emit(zone)">
+      <span class="salle__nom">{{ zone.nom }} <span class="salle__code">· {{ zone.code }}</span></span>
+      <span class="salle__libres">{{ libellePostesLibres(zone.postesLibres, zone.postesReservables) }}</span>
+      <span class="salle__etat">
+        <span aria-hidden="true">{{ etats[zone.etat].symbole }}</span>
+        {{ etats[zone.etat].libelle }}
+      </span>
+    </button>
+  }
+</div>
+
+<p class="legende" aria-hidden="true">
+  Légende : ✓ Libre · ◐ Partiel · ✕ Complet
+</p>
